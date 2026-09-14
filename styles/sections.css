@@ -109,7 +109,7 @@
 
 .hero-label {
   font-family: var(--font-couple);
-  font-size: 1.15rem;
+  font-size: 1.1rem;
   font-weight: 400;
   font-style: normal;
   color: var(--warm-gray);
@@ -120,6 +120,14 @@
   max-width: 500px;
   margin-left: auto;
   margin-right: auto;
+}
+
+.hero-arabic {
+  font-size: 1.5rem;
+  line-height: 2;
+  display: inline-block;
+  margin-top: 60px;
+  margin-bottom: 50px;
 }
 
 .hero-names {
@@ -551,13 +559,13 @@
 
 .footer-thanks {
   color: var(--cream-white);
-  font-size: 1.5rem;
-  margin-bottom: 12px;
+  font-size: 1.4rem;
+  margin-bottom: 24px;
 }
 
 .footer-names {
   font-family: var(--font-couple);
-  font-size: 2rem;
+  font-size: 1.6rem;
   font-weight: 500;
   color: var(--rose-quartz);
   margin-bottom: 24px;
@@ -577,6 +585,16 @@
   font-weight: 500;
   color: var(--rose-quartz);
   margin-bottom: 24px;
+  text-align: center;
+  display: flex;
+  justify-content: center;
+  gap: 32px;
+}
+
+.footer-parents-left,
+.footer-parents-right {
+  flex: 1;
+  max-width: 300px;
   text-align: center;
 }
 
