@@ -25,7 +25,7 @@
   }
 
   .hero-label {
-    font-size: 1.0rem;
+    font-size: clamp(0.75rem, calc((100vw - 32px) / 24), 1rem);
   }
 
   .section {
@@ -47,7 +47,7 @@
   }
 
   .hero-arabic {
-    font-size: 1.2rem;
+    font-size: 2rem;
   }
 
   .section-gallery {
