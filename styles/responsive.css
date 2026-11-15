@@ -25,7 +25,8 @@
   }
 
   .hero-label {
-    font-size: clamp(0.75rem, calc((100vw - 32px) / 24), 1rem);
+    letter-spacing: 0;
+    font-size: clamp(0.7rem, calc((100vw - 44px) / 23), 1rem);
   }
 
   .section {
@@ -40,6 +41,8 @@
     min-height: 100vh;
     justify-content: flex-start;
     padding-top: 20px;
+    padding-left: 0;
+    padding-right: 0;
   }
 
   .hero-content {
