@@ -22,22 +22,22 @@ let currentGuest = {
 };
 
 let isMusicPlaying = false;
+let guestLoadPromise = Promise.resolve();
 
 // ============================================
 // INITIALIZATION
 // ============================================
 
-document.addEventListener('DOMContentLoaded', async () => {
+document.addEventListener('DOMContentLoaded', () => {
   // Get guest from URL
   const slug = getUrlParam('to');
   const token = getUrlParam('k');
 
   if (slug) {
-    await loadGuestData(slug, token);
+    guestLoadPromise = loadGuestData(slug, token).then(updateGuestDisplays);
+  } else {
+    updateGuestDisplays();
   }
-
-  // Update guest name displays
-  updateGuestDisplays();
 
   // Initialize opening overlay
   initOpeningOverlay();
@@ -63,10 +63,17 @@ async function loadGuestData(slug, token) {
         slug: slug,
         token: token
       };
+      return;
     }
   } catch (error) {
     console.error('Error loading guest:', error);
   }
+
+  currentGuest = {
+    nama: 'Tamu Undangan',
+    slug: null,
+    token: null
+  };
 }
 
 function updateGuestDisplays() {
@@ -108,10 +115,11 @@ function initOpeningOverlay() {
       playMusic();
 
       // Initialize animations after content is visible
-      setTimeout(() => {
+      setTimeout(async () => {
         initAnimations();
 
-        // Initialize RSVP and Ucapan after animations
+        // Initialize RSVP and Ucapan after guest validation settles
+        await guestLoadPromise;
         initRSVP(currentGuest.slug, currentGuest.nama, currentGuest.token);
         initUcapan(currentGuest.nama);
       }, 100);
