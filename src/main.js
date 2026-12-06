@@ -17,7 +17,8 @@ const WEDDING_DATE = new Date('2027-01-30T09:00:00+07:00');
 
 let currentGuest = {
   nama: 'Tamu Undangan',
-  slug: null
+  slug: null,
+  token: null
 };
 
 let isMusicPlaying = false;
@@ -29,9 +30,10 @@ let isMusicPlaying = false;
 document.addEventListener('DOMContentLoaded', async () => {
   // Get guest from URL
   const slug = getUrlParam('to');
+  const token = getUrlParam('k');
 
   if (slug) {
-    await loadGuestData(slug);
+    await loadGuestData(slug, token);
   }
 
   // Update guest name displays
@@ -51,14 +53,15 @@ document.addEventListener('DOMContentLoaded', async () => {
 // GUEST DATA
 // ============================================
 
-async function loadGuestData(slug) {
+async function loadGuestData(slug, token) {
   try {
-    const result = await getGuestBySlug(slug);
+    const result = await getGuestBySlug(slug, token);
 
     if (result.success && result.data) {
       currentGuest = {
         nama: result.data.nama || 'Tamu Undangan',
-        slug: slug
+        slug: slug,
+        token: token
       };
     }
   } catch (error) {
@@ -109,7 +112,7 @@ function initOpeningOverlay() {
         initAnimations();
 
         // Initialize RSVP and Ucapan after animations
-        initRSVP(currentGuest.slug, currentGuest.nama);
+        initRSVP(currentGuest.slug, currentGuest.nama, currentGuest.token);
         initUcapan(currentGuest.nama);
       }, 100);
     });

@@ -10,13 +10,16 @@ const API_BASE_URL = SCRIPT_ID
   : 'https://script.google.com/macros/s/YOUR_SCRIPT_ID/exec';
 
 /**
- * Fetch guest data by slug
+ * Fetch guest data by slug and token
  * @param {string} slug
+ * @param {string} token - Per-guest secret from the invite link
  * @returns {Promise<Object>}
  */
-export async function getGuestBySlug(slug) {
+export async function getGuestBySlug(slug, token) {
   try {
-    const response = await fetch(`${API_BASE_URL}?slug=${encodeURIComponent(slug)}`);
+    const response = await fetch(
+      `${API_BASE_URL}?slug=${encodeURIComponent(slug)}&k=${encodeURIComponent(token || '')}`
+    );
     const data = await response.json();
     return data;
   } catch (error) {
@@ -29,6 +32,7 @@ export async function getGuestBySlug(slug) {
  * Submit RSVP
  * @param {Object} rsvpData
  * @param {string} rsvpData.slug
+ * @param {string} rsvpData.token
  * @param {string} rsvpData.rsvp
  * @param {number} rsvpData.jumlah
  * @returns {Promise<Object>}

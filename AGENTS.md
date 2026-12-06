@@ -23,7 +23,7 @@ npm run preview  # Preview production build
 
 ### Control Flow
 1. **Entry**: `index.html` → loads `main.js` on DOMContentLoaded
-2. **Guest Loading**: `main.js` reads `?to=<slug>` URL param → `api.js:getGuestBySlug()` → populates UI
+2. **Guest Loading**: `main.js` reads `?to=<slug>&k=<token>` URL params → `api.js:getGuestBySlug(slug, token)` → populates UI
 3. **Opening Flow**: Click "Buka Undangan" → `animations.js:animateOpening()` → reveals main content → `initRSVP()` and `initUcapan()` called
 4. **RSVP/Ucapan**: POST to Google Apps Script Web App → Google Sheet backend
 
@@ -37,7 +37,7 @@ npm run preview  # Preview production build
 ### Initialization Pattern
 Each module exports an `init*` function called from `main.js`:
 ```javascript
-export function initRSVP(guestSlug, guestName) { ... }
+export function initRSVP(guestSlug, guestName, guestToken) { ... }
 export function initUcapan(guestName) { ... }
 ```
 
@@ -69,8 +69,10 @@ function escapeHtml(text) {
 ## Google Apps Script Backend
 
 Requires a Google Sheet with two sheets:
-- **Tamu**: Columns A-E (Nama, Slug, RSVP, Jumlah, Ucapan)
+- **Tamu**: Columns A-F (Nama, Slug, RSVP, Jumlah, Ucapan, Token)
 - **Ucapan**: Columns A-C (Nama, Pesan, Timestamp)
+
+`generateSlugs()` fills column B (deduped slug) and column F (random token) for rows that do not have them yet. Invite links must be generated as `?to=<slug>&k=<token>`; guests without a valid token can still view the generic invitation and send ucapan, but RSVP is disabled.
 
 Deployment: Extensions > Apps Script > Deploy as Web App (Anyone access)
 
@@ -85,6 +87,7 @@ CSS organization:
 
 - **Audio autoplay**: Browsers block autoplay; music only starts after user clicks "Buka Undangan" button
 - **Month indexing**: JS Date uses 0-indexed months (`5` = June), but Google Sheets may differ
-- **Guest slug uniqueness**: Slugs are stored in column B of Tamu sheet, matched case-sensitively
+- **Guest slug uniqueness**: Slugs are stored in column B of Tamu sheet, matched case-sensitively; `generateSlugs()` appends `-2`, `-3` on duplicates
+- **Invite token**: Guest lookup and RSVP require the matching token from column F. Links missing or with a wrong `k` param fall back to the generic invitation with RSVP disabled
 - **RSVP one-time**: Backend prevents re-submission (returns 409 Conflict)
 - **RSVP name field**: Pre-filled from guest data, set as `readonly` in HTML

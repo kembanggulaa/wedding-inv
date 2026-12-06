@@ -5,7 +5,7 @@
 // INSTRUCTIONS:
 // 1. Create a new Google Sheet
 // 2. Add two sheets: "Tamu" and "Ucapan"
-// 3. In "Tamu" sheet, add headers: Nama, Slug, RSVP, Jumlah, Ucapan
+// 3. In "Tamu" sheet, add headers: Nama, Slug, RSVP, Jumlah, Ucapan, Token
 // 4. In "Ucapan" sheet, add headers: Nama, Pesan, Timestamp
 // 5. Go to Extensions > Apps Script
 // 6. Delete default code and paste this entire file
@@ -23,6 +23,7 @@ const SPREADSHEET_ID = 'YOUR_SPREADSHEET_ID'; // Replace with your spreadsheet I
 function doGet(e) {
   const action = e.parameter.action;
   const slug = e.parameter.slug;
+  const token = e.parameter.k;
 
   // Set CORS headers
   const headers = {
@@ -34,8 +35,8 @@ function doGet(e) {
 
   try {
     if (slug) {
-      // Get guest by slug
-      const guest = getGuestBySlug(slug);
+      // Get guest by slug + token
+      const guest = getGuestBySlug(slug, token);
       if (guest) {
         return jsonResponse({ success: true, data: guest }, headers);
       } else {
@@ -86,10 +87,11 @@ function doPost(e) {
  */
 function handleRSVP(data, headers) {
   const slug = data.slug;
+  const token = data.token;
   const rsvp = data.rsvp;
   const jumlah = data.jumlah;
 
-  if (!slug || !rsvp) {
+  if (!slug || !token || !rsvp) {
     return jsonResponse({ success: false, error: 'Data tidak lengkap' }, headers, 400);
   }
 
@@ -98,10 +100,10 @@ function handleRSVP(data, headers) {
   const data_range = sheet.getDataRange();
   const values = data_range.getValues();
 
-  // Find guest by slug (column B, index 1)
+  // Find guest by slug + token (columns B and F)
   let rowIndex = -1;
   for (let i = 1; i < values.length; i++) {
-    if (values[i][1] === slug) {
+    if (values[i][1] === slug && values[i][5] === token) {
       rowIndex = i + 1; // +1 because sheet rows are 1-indexed
       break;
     }
@@ -148,21 +150,17 @@ function handleUcapan(data, headers) {
 /**
  * Get guest by slug
  */
-function getGuestBySlug(slug) {
+function getGuestBySlug(slug, token) {
+  if (!token) return null;
+
   const ss = SpreadsheetApp.openById(SPREADSHEET_ID);
   const sheet = ss.getSheetByName('Tamu');
   const data_range = sheet.getDataRange();
   const values = data_range.getValues();
 
   for (let i = 1; i < values.length; i++) {
-    if (values[i][1] === slug) {
-      return {
-        nama: values[i][0],
-        slug: values[i][1],
-        rsvp: values[i][2] || '',
-        jumlah: values[i][3] || '',
-        ucapan: values[i][4] || ''
-      };
+    if (values[i][1] === slug && values[i][5] === token) {
+      return { nama: values[i][0] };
     }
   }
 
@@ -206,7 +204,7 @@ function jsonResponse(data, headers, statusCode) {
 }
 
 /**
- * Generate slugs for all guests (run once after adding names)
+ * Generate slugs and tokens for all guests (run after adding names)
  */
 function generateSlugs() {
   const ss = SpreadsheetApp.openById(SPREADSHEET_ID);
@@ -214,11 +212,32 @@ function generateSlugs() {
   const data_range = sheet.getDataRange();
   const values = data_range.getValues();
 
+  if (values[0][5] !== 'Token') {
+    sheet.getRange(1, 6).setValue('Token');
+  }
+
+  const usedSlugs = new Set();
+  for (let i = 1; i < values.length; i++) {
+    if (values[i][1]) usedSlugs.add(values[i][1]);
+  }
+
   for (let i = 1; i < values.length; i++) {
     const nama = values[i][0];
-    if (nama && !values[i][1]) {
-      const slug = slugify(nama);
+    if (!nama) continue;
+
+    if (!values[i][1]) {
+      const base = slugify(nama) || 'tamu';
+      let slug = base;
+      let suffix = 2;
+      while (usedSlugs.has(slug)) {
+        slug = `${base}-${suffix++}`;
+      }
+      usedSlugs.add(slug);
       sheet.getRange(i + 1, 2).setValue(slug);
+    }
+
+    if (!values[i][5]) {
+      sheet.getRange(i + 1, 6).setValue(Utilities.getUuid());
     }
   }
 }

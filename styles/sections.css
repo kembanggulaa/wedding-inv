@@ -453,6 +453,12 @@
   font-size: 1rem;
 }
 
+.rsvp-invalid {
+  text-align: center;
+  margin-top: 24px;
+  color: var(--warm-gray);
+}
+
 /* ============================================
    UCAPAN SECTION
    ============================================ */

@@ -5,18 +5,27 @@ import { showElement, hideElement } from './utils.js';
  * Initialize RSVP form
  * @param {string} guestSlug - Current guest slug
  * @param {string} guestName - Current guest name
+ * @param {string} guestToken - Current guest token from the invite link
  */
-export function initRSVP(guestSlug, guestName) {
+export function initRSVP(guestSlug, guestName, guestToken) {
   const form = document.getElementById('rsvp-form');
   const nameInput = document.getElementById('rsvp-name');
   const radioInputs = document.querySelectorAll('input[name="rsvp"]');
   const jumlahGroup = document.getElementById('jumlah-group');
   const jumlahInput = document.getElementById('rsvp-jumlah');
   const successMessage = document.getElementById('rsvp-success');
+  const invalidMessage = document.getElementById('rsvp-invalid');
 
   // Pre-fill name
   if (nameInput) {
     nameInput.value = guestName || 'Tamu Undangan';
+  }
+
+  // RSVP only works from a valid personalized invite link
+  if (!guestSlug || !guestToken) {
+    hideElement(form);
+    showElement(invalidMessage);
+    return;
   }
 
   // Show/hide jumlah input based on radio selection
@@ -66,6 +75,7 @@ export function initRSVP(guestSlug, guestName) {
       try {
         const result = await submitRSVP({
           slug: guestSlug,
+          token: guestToken,
           rsvp: rsvpValue,
           jumlah: jumlah
         });
