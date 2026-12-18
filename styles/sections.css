@@ -387,9 +387,16 @@
 
 .gallery-image {
   width: 100%;
-  max-width: 340px;
+  max-width: 300px;
   margin: 0 auto;
   display: block;
+  aspect-ratio: 2 / 3;
+  object-fit: cover;
+  padding: 10px;
+  background-color: var(--cream-white);
+  border: 1px solid var(--soft-sage);
+  border-radius: 999px 999px 12px 12px;
+  box-shadow: 0 10px 28px rgba(44, 44, 44, 0.14);
 }
 
 .gallery-caption {
