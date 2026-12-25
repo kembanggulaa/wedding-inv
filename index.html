@@ -187,7 +187,7 @@
           </div>
           <div id="jumlah-group" class="form-group hidden">
             <label for="rsvp-jumlah" class="form-label">Jumlah Tamu</label>
-            <input type="number" id="rsvp-jumlah" name="jumlah" class="form-input" min="1" max="2" value="1">
+            <input type="number" id="rsvp-jumlah" name="jumlah" class="form-input" min="1" value="1">
           </div>
           <button type="submit" class="btn btn-primary btn-submit">
             Kirim Konfirmasi
@@ -220,6 +220,11 @@
               Kirim Ucapan
             </button>
           </form>
+          <div id="ucapan-success" class="rsvp-success hidden">
+            <span class="success-icon">✅</span>
+            <p class="success-text">Terima kasih! Ucapan & doa Anda sudah terkirim.</p>
+          </div>
+          <p id="ucapan-invalid" class="rsvp-invalid hidden">Link undangan tidak valid. Silakan gunakan link yang dikirim oleh mempelai.</p>
           <div class="ucapan-divider"></div>
           <h3 class="ucapan-list-title">Ucapan & Doa</h3>
           <div id="ucapan-list" class="ucapan-list">

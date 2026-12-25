@@ -92,3 +92,19 @@ export async function getUcapanList() {
     return { success: false, error: 'Gagal memuat ucapan', data: [] };
   }
 }
+
+/**
+ * Get RSVP recap (requires admin key)
+ * @param {string} key
+ * @returns {Promise<Object>}
+ */
+export async function getRekapList(key) {
+  try {
+    const response = await fetch(`${API_BASE_URL}?action=rekap&key=${encodeURIComponent(key)}`);
+    const data = await response.json();
+    return data;
+  } catch (error) {
+    console.error('Error fetching rekap:', error);
+    return { success: false, error: 'Gagal memuat rekap' };
+  }
+}

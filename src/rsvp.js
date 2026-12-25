@@ -6,8 +6,9 @@ import { showElement, hideElement } from './utils.js';
  * @param {string} guestSlug - Current guest slug
  * @param {string} guestName - Current guest name
  * @param {string} guestToken - Current guest token from the invite link
+ * @param {boolean} sudahRsvp - Whether guest already submitted RSVP
  */
-export function initRSVP(guestSlug, guestName, guestToken) {
+export function initRSVP(guestSlug, guestName, guestToken, sudahRsvp) {
   const form = document.getElementById('rsvp-form');
   const nameInput = document.getElementById('rsvp-name');
   const radioInputs = document.querySelectorAll('input[name="rsvp"]');
@@ -28,6 +29,12 @@ export function initRSVP(guestSlug, guestName, guestToken) {
     return;
   }
 
+  if (sudahRsvp) {
+    hideElement(form);
+    showElement(successMessage);
+    return;
+  }
+
   // Show/hide jumlah input based on radio selection
   radioInputs.forEach(radio => {
     radio.addEventListener('change', (e) => {
@@ -39,11 +46,10 @@ export function initRSVP(guestSlug, guestName, guestToken) {
     });
   });
 
-  // Clamp jumlah input to max 2 in real-time
+  // Keep jumlah input at least 1 in real-time
   if (jumlahInput) {
     jumlahInput.addEventListener('input', () => {
       let val = parseInt(jumlahInput.value) || 1;
-      if (val > 2) val = 2;
       if (val < 1) val = 1;
       jumlahInput.value = val;
     });
@@ -63,7 +69,7 @@ export function initRSVP(guestSlug, guestName, guestToken) {
 
       const rsvpValue = selectedRSVP.value;
       const jumlah = rsvpValue === 'Hadir'
-        ? Math.min(2, Math.max(1, parseInt(jumlahInput.value) || 1))
+        ? Math.max(1, parseInt(jumlahInput.value) || 1)
         : 0;
 
       // Show loading state

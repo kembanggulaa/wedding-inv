@@ -18,7 +18,9 @@ const WEDDING_DATE = new Date('2027-01-30T09:00:00+07:00');
 let currentGuest = {
   nama: 'Tamu Undangan',
   slug: null,
-  token: null
+  token: null,
+  sudahRsvp: false,
+  sudahUcapan: false
 };
 
 let isMusicPlaying = false;
@@ -61,7 +63,9 @@ async function loadGuestData(slug, token) {
       currentGuest = {
         nama: result.data.nama || 'Tamu Undangan',
         slug: slug,
-        token: token
+        token: token,
+        sudahRsvp: !!result.data.sudahRsvp,
+        sudahUcapan: !!result.data.sudahUcapan
       };
       return;
     }
@@ -72,7 +76,9 @@ async function loadGuestData(slug, token) {
   currentGuest = {
     nama: 'Tamu Undangan',
     slug: null,
-    token: null
+    token: null,
+    sudahRsvp: false,
+    sudahUcapan: false
   };
 }
 
@@ -120,8 +126,8 @@ function initOpeningOverlay() {
 
         // Initialize RSVP and Ucapan after guest validation settles
         await guestLoadPromise;
-        initRSVP(currentGuest.slug, currentGuest.nama, currentGuest.token);
-        initUcapan(currentGuest.nama);
+        initRSVP(currentGuest.slug, currentGuest.nama, currentGuest.token, currentGuest.sudahRsvp);
+        initUcapan(currentGuest.nama, currentGuest.slug, currentGuest.token, currentGuest.sudahUcapan);
       }, 100);
     });
   });

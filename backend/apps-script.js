@@ -46,6 +46,12 @@ function doGet(e) {
       // Get all ucapan
       const ucapanList = getUcapanList();
       return jsonResponse({ success: true, data: ucapanList }, headers);
+    } else if (action === 'rekap') {
+      const expected = PropertiesService.getScriptProperties().getProperty('ADMIN_KEY');
+      if (!expected || e.parameter.key !== expected) {
+        return jsonResponse({ success: false, error: 'Akses ditolak' }, headers);
+      }
+      return jsonResponse({ success: true, data: getRekapList() }, headers);
     } else {
       return jsonResponse({ success: false, error: 'Invalid request' }, headers, 400);
     }
@@ -127,22 +133,42 @@ function handleRSVP(data, headers) {
 }
 
 /**
- * Handle Ucapan submission
+ * Handle Ucapan submission (one per guest)
  */
 function handleUcapan(data, headers) {
   const nama = data.nama;
   const pesan = data.pesan;
+  const slug = data.slug;
+  const token = data.token;
 
-  if (!nama || !pesan) {
+  if (!nama || !pesan || !slug || !token) {
     return jsonResponse({ success: false, error: 'Data tidak lengkap' }, headers, 400);
   }
 
   const ss = SpreadsheetApp.openById(SPREADSHEET_ID);
-  const sheet = ss.getSheetByName('Ucapan');
+  const tamuSheet = ss.getSheetByName('Tamu');
+  const values = tamuSheet.getDataRange().getValues();
 
-  // Add new row
+  let rowIndex = -1;
+  for (let i = 1; i < values.length; i++) {
+    if (values[i][1] === slug && values[i][5] === token) {
+      rowIndex = i + 1;
+      break;
+    }
+  }
+
+  if (rowIndex === -1) {
+    return jsonResponse({ success: false, error: 'Tamu tidak ditemukan' }, headers, 404);
+  }
+
+  if (values[rowIndex - 1][4]) {
+    return jsonResponse({ success: false, error: 'Ucapan sudah pernah dikirim' }, headers, 409);
+  }
+
+  // shortcut: cek-lalu-tulis tanpa lock, tambah LockService kalau perlu tahan submit bersamaan
   const timestamp = new Date();
-  sheet.appendRow([nama, pesan, timestamp]);
+  ss.getSheetByName('Ucapan').appendRow([nama, pesan, timestamp]);
+  tamuSheet.getRange(rowIndex, 5).setValue(pesan); // Column E: Ucapan
 
   return jsonResponse({ success: true, message: 'Ucapan berhasil dikirim' }, headers);
 }
@@ -160,7 +186,11 @@ function getGuestBySlug(slug, token) {
 
   for (let i = 1; i < values.length; i++) {
     if (values[i][1] === slug && values[i][5] === token) {
-      return { nama: values[i][0] };
+      return {
+        nama: values[i][0],
+        sudahRsvp: !!values[i][2],
+        sudahUcapan: !!values[i][4]
+      };
     }
   }
 
@@ -190,6 +220,27 @@ function getUcapanList() {
   ucapanList.reverse();
 
   return ucapanList;
+}
+
+/**
+ * Get RSVP recap per guest
+ */
+function getRekapList() {
+  const sheet = SpreadsheetApp.openById(SPREADSHEET_ID).getSheetByName('Tamu');
+  const values = sheet.getDataRange().getValues();
+  const list = [];
+
+  for (let i = 1; i < values.length; i++) {
+    if (!values[i][0]) continue;
+    list.push({
+      nama: values[i][0],
+      rsvp: values[i][2] || '',
+      jumlah: values[i][3] || 0,
+      ucapan: values[i][4] || ''
+    });
+  }
+
+  return list;
 }
 
 /**
