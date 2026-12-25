@@ -41,9 +41,6 @@ export async function submitRSVP(rsvpData) {
   try {
     const response = await fetch(API_BASE_URL, {
       method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-      },
       body: JSON.stringify({
         action: 'rsvp',
         ...rsvpData
@@ -68,9 +65,6 @@ export async function submitUcapan(ucapanData) {
   try {
     const response = await fetch(API_BASE_URL, {
       method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-      },
       body: JSON.stringify({
         action: 'ucapan',
         ...ucapanData
